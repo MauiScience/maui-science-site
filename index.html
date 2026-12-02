@@ -1,167 +1,239 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Maui Science — Interactive Labs</title>
+<meta name="description" content="Virtual labs and interactive simulations for Pre-AP Chemistry and AP Chemistry.">
 <style>
-  :root{
-    --ink:#1b2430; --sub:#5b6675; --bg:#f6f8fb; --card:#ffffff; --line:#e2e7ee;
-    --accent:#1f6f78; --accent-dark:#154f56; --accent-light:#e7f3f2;
-    color-scheme: light;
-  }
-  @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]){
-      --ink:#eef2f6; --sub:#a8b3c2; --bg:#11161d; --card:#1a212b; --line:#2a3444;
-      --accent:#4fb8bf; --accent-dark:#7fd0d6; --accent-light:#16292a;
-    }
-  }
-  :root[data-theme="dark"]{
-    --ink:#eef2f6; --sub:#a8b3c2; --bg:#11161d; --card:#1a212b; --line:#2a3444;
-    --accent:#4fb8bf; --accent-dark:#7fd0d6; --accent-light:#16292a;
-  }
-  *{box-sizing:border-box;}
-  html{scroll-behavior:smooth;}
-  body{
-    margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    background:var(--bg); color:var(--ink);
-    padding: env(safe-area-inset-top,0px) 16px env(safe-area-inset-bottom,0px);
-  }
-  .wrap{max-width:720px; margin:0 auto; padding:40px 0 80px;}
-  h1{font-size:1.6rem; color:var(--accent-dark); margin:0 0 6px;}
-  p.sub{color:var(--sub); margin:0 0 22px; font-size:.95rem;}
+:root{--bg:#0a1120;--bg2:#0d1628;--panel:#101a2e;--line:#20304b;--line2:#2c4064;--text:#e6eef9;--muted:#94a7c2;--dim:#62759a;
+--teal:#2dd4bf;--teal-d:#0e3b39;--violet:#a78bfa;--violet-d:#2a2350;--amber:#fbbf24;--amber-d:#3a2f0f;--rose:#fb7185;
+--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background-color:var(--bg);color:var(--text);font:15px/1.55 var(--sans);
+background-image:linear-gradient(rgba(140,170,220,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(140,170,220,.05) 1px,transparent 1px);background-size:32px 32px;
+padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 48px}
+.brand{font-size:9.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;background:linear-gradient(90deg,var(--teal),var(--violet),var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block;margin:0 0 8px 2px}
+.hero{background:linear-gradient(135deg,rgba(45,212,191,.09),rgba(167,139,250,.07) 55%,rgba(251,191,36,.05));border:1px solid var(--line);border-radius:16px;padding:22px 22px 20px}
+.hero h1{margin:0;font-size:clamp(26px,4.4vw,38px);line-height:1.1;letter-spacing:-.01em}
+.hero p{margin:8px 0 0;color:var(--muted);max-width:62ch}
 
-  /* Unit jump links at the top */
-  .unit-nav{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 8px;}
-  .unit-nav a{
-    font-size:.82rem; font-weight:600; color:var(--accent-dark); background:var(--accent-light);
-    border:1px solid var(--line); border-radius:20px; padding:6px 13px; text-decoration:none;
-  }
-  .unit-nav a:hover{border-color:var(--accent);}
+/* course picker */
+.courses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 0}
+@media (max-width:620px){.courses{grid-template-columns:minmax(0,1fr)}}
+.course{display:block;text-decoration:none;border:1.5px solid var(--line2);border-radius:14px;padding:14px 16px;background:rgba(13,22,40,.85);transition:border-color .15s}
+.course:hover{border-color:var(--muted)}
+.course .ct{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.course h2{margin:0;font-size:19px}
+.course .count{font-family:var(--mono);font-size:12.5px;color:var(--dim);white-space:nowrap}
+.course p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.course.pre h2{color:var(--violet)}
+.course.ap h2{color:var(--teal)}
+.course[aria-current="true"].pre{border-color:var(--violet);background:rgba(42,35,80,.55)}
+.course[aria-current="true"].ap{border-color:var(--teal);background:rgba(14,59,57,.55)}
 
-  /* One block per unit */
-  .unit{scroll-margin-top:16px;}
-  h2.unit-heading{
-    font-size:1.15rem; color:var(--accent-dark); margin:38px 0 14px; padding-top:16px;
-    border-top:2px solid var(--line); line-height:1.3;
-  }
-  h2.unit-heading .unit-num{display:block; font-size:.8rem; font-weight:700; color:var(--sub); letter-spacing:.3px; margin-bottom:2px;}
+/* course sections */
+.coursesec{margin-top:30px;scroll-margin-top:12px}
+.coursehead{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.coursehead h2{margin:0;font-size:clamp(22px,3.4vw,28px)}
+.coursehead p{margin:0;color:var(--muted);font-size:14px;max-width:60ch}
+#pre-ap .coursehead h2{color:var(--violet)}
+#ap .coursehead h2{color:var(--teal)}
+.unitnav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.unitnav a{text-decoration:none;font-size:13.5px;font-weight:600;color:var(--muted);border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:7px 13px;min-height:36px;display:inline-flex;align-items:center}
+.unitnav a:hover{color:var(--text);border-color:var(--line2)}
+.unit{margin-top:22px;scroll-margin-top:12px}
+.unit h3{margin:0 0 10px;font-size:17px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.unit h3 .un{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
 
-  .lab-card{
-    display:block; background:var(--card); border:1px solid var(--line); border-radius:14px;
-    padding:18px 20px; margin-bottom:14px; text-decoration:none; color:inherit;
-    box-shadow:0 1px 3px rgba(20,30,40,.04); transition:transform .15s ease, box-shadow .15s ease;
-  }
-  .lab-card:hover{transform:translateY(-1px); box-shadow:0 4px 14px rgba(20,30,40,.08);}
-  .lab-card h3{margin:0 0 4px; font-size:1.1rem; color:var(--ink);}
-  .lab-card p{margin:0; font-size:.88rem; color:var(--sub);}
-  .tag{
-    display:inline-block; font-size:.7rem; font-weight:700; letter-spacing:.3px; text-transform:uppercase;
-    color:var(--accent-dark); background:var(--accent-light); padding:2px 9px; border-radius:20px; margin:0 4px 8px 0;
-  }
-  .tag.type{background:transparent; border:1px solid var(--line); color:var(--sub);}
-  footer{color:var(--sub); font-size:.78rem; margin-top:40px;}
+/* tool cards */
+.tool{display:flex;flex-direction:column;gap:6px;text-decoration:none;background:rgba(16,26,46,.94);border:1px solid var(--line);border-radius:14px;padding:14px 16px 15px;transition:border-color .15s,transform .15s;min-width:0}
+.tool:hover{border-color:var(--line2);transform:translateY(-1px)}
+@media (prefers-reduced-motion:reduce){.tool:hover{transform:none}}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.topic{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+.badge{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;border:1px solid}
+.badge.sim{color:var(--teal);border-color:rgba(45,212,191,.5);background:rgba(45,212,191,.08)}
+.badge.lab{color:var(--amber);border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.08)}
+.badge.prac{color:var(--violet);border-color:rgba(167,139,250,.55);background:rgba(167,139,250,.1)}
+.tool h4{margin:2px 0 0;font-size:16.5px;line-height:1.3}
+.tool p{margin:0;color:var(--muted);font-size:14px}
+.tool .go{margin-top:auto;padding-top:6px;font-size:13px;font-weight:650;color:var(--teal)}
+#pre-ap .tool .go{color:var(--violet)}
+.soon{border:1.5px dashed var(--line2);border-radius:14px;padding:14px 16px;color:var(--dim);font-size:14px;display:flex;align-items:center}
+
+/* course filter: when a course is chosen, show only that one */
+body.only-pre #ap,body.only-ap #pre-ap{display:none}
+.showall{margin-top:14px;display:none}
+body.only-pre .showall,body.only-ap .showall{display:block}
+.showall button{background:none;border:0;color:var(--muted);font:inherit;font-size:13.5px;text-decoration:underline;cursor:pointer;padding:6px 0;min-height:36px}
+
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--dim);font-size:12.5px;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>🧪 Maui Science — Interactive Labs</h1>
-  <p class="sub">Virtual and hybrid lab activities and simulations for AP &amp; Pre-AP Chemistry, organized by AP Chemistry unit.</p>
+  <div class="brand">Lava Lab Science</div>
 
-  <!--
-  UNIT JUMP LINKS: one link per unit that has something in it.
-  When you add a new unit section below, add a matching link here (copy one <a> line, change the number and the name).
-  -->
-  <nav class="unit-nav" aria-label="Jump to a unit">
-    <a href="#unit-1">Unit 1</a>
-    <a href="#unit-3">Unit 3</a>
-  </nav>
+  <header class="hero">
+    <h1>Maui Science: Interactive Labs</h1>
+    <p>Virtual labs and simulations for Pre-AP Chemistry and AP Chemistry. Everything runs in the browser on a laptop or iPad, with no login.</p>
 
-  <!-- ===================== UNIT 1 ===================== -->
-  <section class="unit" id="unit-1">
-    <h2 class="unit-heading"><span class="unit-num">Unit 1</span>Atomic Structure and Properties</h2>
+    <nav class="courses" aria-label="Choose a course">
+      <a class="course pre" href="#pre-ap" data-course="pre">
+        <div class="ct"><h2>Pre-AP Chemistry</h2><span class="count" data-count="pre-ap"></span></div>
+        <p>10th grade. Naming, formulas, and the foundations for AP.</p>
+      </a>
+      <a class="course ap" href="#ap" data-course="ap">
+        <div class="ct"><h2>AP Chemistry</h2><span class="count" data-count="ap"></span></div>
+        <p>11th–12th grade. Organized by AP Chemistry unit and topic.</p>
+      </a>
+    </nav>
+    <div class="showall"><button type="button" id="showAll">Show both courses</button></div>
+  </header>
 
-    <a class="lab-card" href="https://mauiscience.github.io/mass-spectrometer/" target="_blank" rel="noopener">
-      <span class="tag">Topic 1.2</span><span class="tag type">Simulation</span>
-      <h3>Mass Spectrometer Simulator</h3>
-      <p>Interactive simulation — run virtual samples through a mass spectrometer and interpret the resulting spectra. Opens in a new tab.</p>
-    </a>
+  <!-- ===================== PRE-AP CHEMISTRY ===================== -->
+  <section class="coursesec" id="pre-ap" aria-labelledby="preTitle">
+    <div class="coursehead">
+      <h2 id="preTitle">Pre-AP Chemistry</h2>
+      <p>Practice tools and simulations for 10th grade chemistry.</p>
+    </div>
+    <nav class="unitnav" aria-label="Pre-AP units">
+      <a href="#pre-nomenclature">Nomenclature</a>
+    </nav>
 
-    <a class="lab-card" href="https://mauiscience.github.io/pes-spectrometer/" target="_blank" rel="noopener">
-      <span class="tag">Topic 1.6</span><span class="tag type">Simulation</span>
-      <h3>PES Spectrometer Simulator</h3>
-      <p>Interactive simulation — select elements, view simulated photoelectron spectra, and interpret binding energies to determine electron configuration. Opens in a new tab.</p>
-    </a>
+    <div class="unit" id="pre-nomenclature">
+      <h3>Nomenclature: naming compounds</h3>
+      <div class="grid">
+        <a class="tool" href="https://mauiscience.github.io/pre-ap-chem-nomenclature/" target="_blank" rel="noopener">
+          <div class="meta"><span class="topic">Naming unit</span><span class="badge prac">Practice</span></div>
+          <h4>Nomenclature Lab</h4>
+          <p>Name compounds, write formulas, and balance ion pairs for Type I, II, and III compounds, polyatomic ions, and acids. Charge tiles show how the ions cancel. Includes a polyatomic ion trainer and a mixed quiz.</p>
+          <span class="go">Open (new tab)</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- To add a Pre-AP unit: copy a <div class="unit"> block, give it a new id,
+         and add a matching link in the Pre-AP unitnav above. -->
   </section>
 
-  <!-- ===================== UNIT 3 ===================== -->
-  <section class="unit" id="unit-3">
-    <h2 class="unit-heading"><span class="unit-num">Unit 3</span>Intermolecular Forces and Properties</h2>
+  <!-- ===================== AP CHEMISTRY ===================== -->
+  <section class="coursesec" id="ap" aria-labelledby="apTitle">
+    <div class="coursehead">
+      <h2 id="apTitle">AP Chemistry</h2>
+      <p>Organized by AP Chemistry unit and topic.</p>
+    </div>
+    <nav class="unitnav" aria-label="AP units">
+      <a href="#unit-1">Unit 1</a>
+      <a href="#unit-3">Unit 3</a>
+    </nav>
 
-    <a class="lab-card" href="/bonding-properties/">
-      <span class="tag">After Topic 3.3</span><span class="tag type">Lab</span>
-      <h3>Can Properties Determine Bonding?</h3>
-      <p>Virtual lab — classify ionic, metallic, polar covalent, and nonpolar covalent bonding using solid-sample photos and simulated instrument readings.</p>
-    </a>
+    <div class="unit" id="unit-1">
+      <h3><span class="un">Unit 1</span>Atomic Structure and Properties</h3>
+      <div class="grid">
+        <a class="tool" href="https://mauiscience.github.io/mass-spectrometer/" target="_blank" rel="noopener">
+          <div class="meta"><span class="topic">Topic 1.2</span><span class="badge sim">Simulation</span></div>
+          <h4>Mass Spectrometer Simulator</h4>
+          <p>Run virtual samples through a mass spectrometer and interpret the resulting spectra.</p>
+          <span class="go">Open (new tab)</span>
+        </a>
+        <a class="tool" href="https://mauiscience.github.io/pes-spectrometer/" target="_blank" rel="noopener">
+          <div class="meta"><span class="topic">Topic 1.6</span><span class="badge sim">Simulation</span></div>
+          <h4>PES Spectrometer Simulator</h4>
+          <p>Select elements, view simulated photoelectron spectra, and interpret binding energies to determine electron configuration.</p>
+          <span class="go">Open (new tab)</span>
+        </a>
+      </div>
+    </div>
 
-    <a class="lab-card" href="https://mauiscience.github.io/ideal-gas-law/" target="_blank" rel="noopener">
-      <span class="tag">Topic 3.4</span><span class="tag type">Simulation</span>
-      <h3>Ideal Gas Law Simulator</h3>
-      <p>Interactive simulation — manipulate an animated particle box, explore all five P-V-T-n graph relationships, and work with gas mixtures and Dalton's Law. Includes guided investigations and a tiered quiz. Opens in a new tab.</p>
-    </a>
-
-    <a class="lab-card" href="https://mauiscience.github.io/kinetic-molecular-theory/" target="_blank" rel="noopener">
-      <span class="tag">Topic 3.5</span><span class="tag type">Simulation</span>
-      <h3>Kinetic Molecular Theory Simulator</h3>
-      <p>Interactive simulation — explore particle motion and the Maxwell-Boltzmann speed distribution, compare gases and temperatures, then work through guided investigations and a tiered quiz. Opens in a new tab.</p>
-    </a>
-
-    <a class="lab-card" href="https://mauiscience.github.io/diffusion-effusion-simulator/" target="_blank" rel="noopener">
-      <span class="tag">Topic 3.5</span><span class="tag type">Simulation</span>
-      <h3>Diffusion &amp; Effusion Simulator</h3>
-      <p>Interactive simulation — watch NH₃ react with HCl, HBr, or HI down a diffusion tube and see exactly where Graham's Law predicts the precipitate ring, then race gases through a pinhole to compare effusion rates. Includes guided investigations and a tiered quiz. Opens in a new tab.</p>
-    </a>
-
-    <a class="lab-card" href="https://mauiscience.github.io/deviation-ideal-gas-law/" target="_blank" rel="noopener">
-      <span class="tag">Topic 3.6</span><span class="tag type">Simulation</span>
-      <h3>Deviation from Ideal Gas Law Simulator</h3>
-      <p>Interactive simulation — compare an ideal particle box to a real one with true particle volume and interparticle attraction, then explore compressibility factor (Z) curves for seven real gases. Includes a guided lab on argumentation and a tiered quiz. Opens in a new tab.</p>
-    </a>
-
-    <a class="lab-card" href="https://mauiscience.github.io/ap-chem-3-11-spectroscopy/" target="_blank" rel="noopener">
-      <span class="tag">Topic 3.11</span><span class="tag type">Simulation</span>
-      <h3>Spectroscopy and the Electromagnetic Spectrum</h3>
-      <p>Interactive simulation — match each region of the spectrum to the molecular or electronic transition it causes, read simulated IR spectra to identify functional groups, and use a UV-Vis spectrophotometer to compare concentrations. Includes guided investigations and a tiered quiz. Opens in a new tab.</p>
-    </a>
+    <div class="unit" id="unit-3">
+      <h3><span class="un">Unit 3</span>Intermolecular Forces and Properties</h3>
+      <div class="grid">
+        <a class="tool" href="https://labs.stevencornell.com/bonding-properties/">
+          <div class="meta"><span class="topic">After Topic 3.3</span><span class="badge lab">Lab</span></div>
+          <h4>Can Properties Determine Bonding?</h4>
+          <p>Classify ionic, metallic, polar covalent, and nonpolar covalent bonding using solid-sample photos and simulated instrument readings.</p>
+          <span class="go">Open</span>
+        </a>
+        <a class="tool" href="https://mauiscience.github.io/ideal-gas-law/" target="_blank" rel="noopener">
+          <div class="meta"><span class="topic">Topic 3.4</span><span class="badge sim">Simulation</span></div>
+          <h4>Ideal Gas Law Simulator</h4>
+          <p>Manipulate an animated particle box, explore all five P-V-T-n graph relationships, and work with gas mixtures and Dalton’s Law. Includes guided investigations and a tiered quiz.</p>
+          <span class="go">Open (new tab)</span>
+        </a>
+        <a class="tool" href="https://mauiscience.github.io/kinetic-molecular-theory/" target="_blank" rel="noopener">
+          <div class="meta"><span class="topic">Topic 3.5</span><span class="badge sim">Simulation</span></div>
+          <h4>Kinetic Molecular Theory Simulator</h4>
+          <p>Explore particle motion and the Maxwell-Boltzmann speed distribution, compare gases and temperatures, then work through guided investigations and a tiered quiz.</p>
+          <span class="go">Open (new tab)</span>
+        </a>
+        <a class="tool" href="https://mauiscience.github.io/diffusion-effusion-simulator/" target="_blank" rel="noopener">
+          <div class="meta"><span class="topic">Topic 3.5</span><span class="badge sim">Simulation</span></div>
+          <h4>Diffusion &amp; Effusion Simulator</h4>
+          <p>Watch NH₃ react with HCl, HBr, or HI down a diffusion tube and see where Graham’s Law predicts the precipitate ring, then race gases through a pinhole to compare effusion rates. Includes guided investigations and a tiered quiz.</p>
+          <span class="go">Open (new tab)</span>
+        </a>
+        <a class="tool" href="https://mauiscience.github.io/deviation-ideal-gas-law/" target="_blank" rel="noopener">
+          <div class="meta"><span class="topic">Topic 3.6</span><span class="badge sim">Simulation</span></div>
+          <h4>Deviation from Ideal Gas Law Simulator</h4>
+          <p>Compare an ideal particle box to a real one with true particle volume and interparticle attraction, then explore compressibility factor (Z) curves for seven real gases. Includes a guided lab on argumentation and a tiered quiz.</p>
+          <span class="go">Open (new tab)</span>
+        </a>
+        <a class="tool" href="https://mauiscience.github.io/ap-chem-3-11-spectroscopy/" target="_blank" rel="noopener">
+          <div class="meta"><span class="topic">Topic 3.11</span><span class="badge sim">Simulation</span></div>
+          <h4>Spectroscopy and the Electromagnetic Spectrum</h4>
+          <p>Match each region of the spectrum to the molecular or electronic transition it causes, read simulated IR spectra to identify functional groups, and use a UV-Vis spectrophotometer to compare concentrations. Includes guided investigations and a tiered quiz.</p>
+          <span class="go">Open (new tab)</span>
+        </a>
+        <!-- Topic 3.12 card, ready once the repo is live. Remove the comment markers to show it.
+        <a class="tool" href="https://mauiscience.github.io/ap-chem-3-12-photoelectric-effect/" target="_blank" rel="noopener">
+          <div class="meta"><span class="topic">Topic 3.12</span><span class="badge sim">Simulation</span></div>
+          <h4>Properties of Photons</h4>
+          <p>Shine light on a metal to find the photoelectric threshold, then connect photon energy to PES, ionization energy, and atomic absorption and emission.</p>
+          <span class="go">Open (new tab)</span>
+        </a>
+        -->
+      </div>
+    </div>
   </section>
 
-  <!--
-  HOW TO ADD A NEW SIMULATION OR LAB
-  1. Find the unit it belongs to above. Copy one whole <a class="lab-card"> ... </a> block into that unit.
-  2. Change the link (href), the topic number, the title, and the description.
-     - Leave the tag that says Simulation or Lab (change it to match what you are adding).
-     - Simulations hosted in their own repo keep target="_blank" rel="noopener". Labs inside this repo's folders do not need it.
-  3. Keep the cards in each unit in topic-number order.
-
-  HOW TO ADD A NEW UNIT
-  1. Copy a whole <section class="unit" id="unit-3"> ... </section> block, and paste it in unit-number order.
-  2. Change id="unit-3" to the new unit (for example id="unit-4"), and change the unit number and name in the heading.
-  3. Delete the old cards inside the copy and add the new ones.
-  4. Add a matching link in the unit jump links near the top of the page.
-
-  UNIT NAMES (AP Chemistry CED)
-  Unit 1 Atomic Structure and Properties
-  Unit 2 Molecular and Ionic Compound Structure and Properties
-  Unit 3 Intermolecular Forces and Properties
-  Unit 4 Chemical Reactions
-  Unit 5 Kinetics
-  Unit 6 Thermodynamics
-  Unit 7 Equilibrium
-  Unit 8 Acids and Bases
-  Unit 9 Applications of Thermodynamics
-  -->
-
-  <footer>Lava Lab Science</footer>
+  <footer>
+    <span>Lava Lab Science</span>
+    <span>Simulations run in the browser. No accounts, no data collected.</span>
+  </footer>
 </div>
+
+<script>
+(function(){
+  // Tool counts on the course cards
+  document.querySelectorAll('[data-count]').forEach(function(el){
+    var sec=document.getElementById(el.getAttribute('data-count'));
+    var n=sec?sec.querySelectorAll('a.tool').length:0;
+    el.textContent=n+(n===1?' tool':' tools');
+  });
+  // Course filter: #pre-ap or #ap in the link shows only that course
+  var body=document.body;
+  function apply(){
+    var h=location.hash, course=null;
+    if(h==='#pre-ap'||(h.indexOf('#pre-')===0))course='pre';
+    else if(h==='#ap'||/^#unit-/.test(h))course='ap';
+    body.classList.remove('only-pre','only-ap');
+    if(course)body.classList.add('only-'+course);
+    document.querySelectorAll('.course').forEach(function(c){c.setAttribute('aria-current',String(c.getAttribute('data-course')===course))});
+  }
+  window.addEventListener('hashchange',apply);
+  document.getElementById('showAll').addEventListener('click',function(){
+    history.replaceState(null,'',location.pathname+location.search);apply();window.scrollTo(0,0);
+  });
+  apply();
+})();
+</script>
 </body>
 </html>
